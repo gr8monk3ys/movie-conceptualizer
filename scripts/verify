@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Fast gate that Claude Code runs before a session can finish: `make check`
+# (ruff check, ruff format --check, mypy src, pytest with the 65% coverage
+# gate), the same four gates CI runs. Installs `.[dev,jobs,redis,postgresql]`
+# into .venv first, as CI does with pip. The full check before a PR is the same
+# `make check`; CI also runs pytest on 3.11-3.13 and builds the Docker image.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+[ -x .venv/bin/python ] || uv venv --quiet .venv
+uv pip install --quiet --python .venv/bin/python -e ".[dev,jobs,redis,postgresql]"
+export PATH="$PWD/.venv/bin:$PATH"
+make check
