@@ -46,6 +46,7 @@ htmlcov/
 output/
 *.json
 !examples/*.json
+!.claude/settings.json
 
 # Environment
 .env
@@ -54,3 +55,4 @@ output/
 # OS
 .DS_Store
 Thumbs.db
+CLAUDE.local.md
