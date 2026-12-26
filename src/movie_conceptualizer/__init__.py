@@ -1,11 +1,9 @@
 """
-Movie Conceptualizer - AI-powered filmmaking platform.
-
-Script → Shot List → Storyboard
+Movie Conceptualizer: a screenplay to a shot list and storyboard image prompts.
 
 This package provides:
 - Fountain screenplay parsing
-- AI-powered script analysis
+- Script analysis
 - Automated shot list generation
 - Storyboard image prompt creation
 - Production planning tools

@@ -4,20 +4,19 @@
 [![python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/)
 [![license](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-AI-powered filmmaking platform: **Script → Shot List → Storyboard**
-
-Transform your screenplay into professional pre-production materials using multi-agent AI.
+Turns a screenplay into a shot list and storyboard image prompts, using a language model. It has a
+command line tool, `moviecon`, and a FastAPI service.
 
 ## Features
 
-- **Fountain Parser**: Parse industry-standard Fountain screenplay format
-- **Script Analysis**: AI-powered scene analysis for emotional beats, pacing, and visual opportunities
-- **Shot Designer**: Automated shot list generation with film grammar awareness
-- **Storyboard Artist**: Generate detailed image prompts for each shot
-- **Full Pipeline**: End-to-end workflow from script to storyboard
+- **Fountain Parser**: Reads the Fountain screenplay format
+- **Script Analysis**: Notes each scene's emotional beats, pacing, and visual opportunities
+- **Shot Designer**: Drafts a shot list from the analysis, prompted with film grammar rules such as the 180-degree rule
+- **Storyboard Artist**: Writes an image prompt for each shot
+- **Full Pipeline**: Runs all the steps in one command
 - **REST API**: FastAPI-based API with JWT authentication and rate limiting
 - **CLI**: Command-line interface for local processing
-- **Production Ready**: PostgreSQL support, Redis rate limiting, configurable backends
+- **Storage**: SQLite by default; PostgreSQL and Redis are optional
 
 ## Installation
 
@@ -151,7 +150,7 @@ movie_conceptualizer/
 
 ## Multi-Agent System
 
-The platform uses LangGraph to orchestrate three specialized AI agents:
+LangGraph runs three agents in order:
 
 1. **Script Analyzer**: Extracts emotional beats, pacing, tone, and visual emphasis points
 2. **Shot Designer**: Generates shot lists with appropriate shot types based on scene analysis

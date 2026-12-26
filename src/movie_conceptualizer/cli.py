@@ -33,7 +33,7 @@ class _Group(TyperGroup):
 app = typer.Typer(
     cls=_Group,
     name="moviecon",
-    help="AI-powered filmmaking platform: script → shot list → storyboard",
+    help="Turns a screenplay into a shot list and storyboard image prompts.",
     add_completion=False,
 )
 db_app = typer.Typer(help="Database maintenance commands.")
@@ -475,7 +475,7 @@ def version() -> None:
     from movie_conceptualizer import __version__
 
     console.print(f"[bold]Movie Conceptualizer[/bold] v{__version__}")
-    console.print("AI-powered filmmaking: script → shot list → storyboard")
+    console.print("Screenplay → shot list → storyboard prompts")
 
 
 def main() -> None:

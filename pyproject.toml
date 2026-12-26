@@ -1,7 +1,7 @@
 [project]
 name = "movie-conceptualizer"
 version = "0.1.0"
-description = "AI-powered filmmaking platform: script → shot list → storyboard"
+description = "Turns a screenplay into a shot list and storyboard image prompts, using a language model"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "GPL-3.0-only"}
