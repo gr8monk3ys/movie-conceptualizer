@@ -68,7 +68,7 @@ METRICS_ENABLED = os.environ.get("MOVIECON_METRICS_ENABLED", "true").lower() in 
 # API metadata
 API_TITLE = "Movie Conceptualizer API"
 API_DESCRIPTION = """
-AI-powered filmmaking platform that transforms screenplays into visual pre-production materials.
+Turns a screenplay into a shot list and storyboard image prompts, using a language model.
 
 ## Features
 
@@ -258,7 +258,7 @@ async def root(request: Request) -> dict[str, Any]:
     return {
         "name": API_TITLE,
         "version": api_version,
-        "description": "AI-powered filmmaking platform: script to shot list to storyboard",
+        "description": "Screenplay to shot list to storyboard image prompts",
         "documentation": {
             "swagger": "/docs",
             "redoc": "/redoc",
