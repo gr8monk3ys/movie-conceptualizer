@@ -5,14 +5,33 @@ import json
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
+from typer.core import TyperGroup
+
+
+class _Group(TyperGroup):
+    """Report a missing API key as an error message, not a traceback."""
+
+    def invoke(self, ctx: Any) -> Any:
+        try:
+            return super().invoke(ctx)
+        except Exception as exc:
+            from movie_conceptualizer.agents import APIKeyNotFoundError
+
+            if not isinstance(exc, APIKeyNotFoundError):
+                raise
+            console.print(f"[red]Error:[/red] {exc}")
+            raise typer.Exit(1) from exc
+
 
 app = typer.Typer(
+    cls=_Group,
     name="moviecon",
     help="AI-powered filmmaking platform: script → shot list → storyboard",
     add_completion=False,
@@ -20,6 +39,10 @@ app = typer.Typer(
 db_app = typer.Typer(help="Database maintenance commands.")
 app.add_typer(db_app, name="db")
 console = Console()
+
+MODEL_OPTION = typer.Option(
+    None, "-m", "--model", help="LLM model to use (default depends on MOVIECON_LLM_PROVIDER)"
+)
 
 
 @app.command()
@@ -140,7 +163,7 @@ def db_backup(
 def analyze(
     script_path: Path = typer.Argument(..., help="Path to screenplay file"),
     output: Path | None = typer.Option(None, "-o", "--output", help="Output JSON file"),
-    model: str = typer.Option("claude-sonnet-4-20250514", "-m", "--model", help="LLM model to use"),
+    model: str | None = MODEL_OPTION,
 ) -> None:
     """Analyze a screenplay with AI to extract emotional beats and visual opportunities."""
     from movie_conceptualizer.agents import ScriptAnalyzerAgent
@@ -196,7 +219,7 @@ def analyze(
 def shots(
     script_path: Path = typer.Argument(..., help="Path to screenplay file"),
     output: Path | None = typer.Option(None, "-o", "--output", help="Output JSON file"),
-    model: str = typer.Option("claude-sonnet-4-20250514", "-m", "--model", help="LLM model to use"),
+    model: str | None = MODEL_OPTION,
 ) -> None:
     """Generate shot lists from a screenplay."""
     from movie_conceptualizer.agents import ScriptAnalyzerAgent, ShotDesignerAgent
@@ -269,7 +292,7 @@ def shots(
 def storyboard(
     script_path: Path = typer.Argument(..., help="Path to screenplay file"),
     output: Path | None = typer.Option(None, "-o", "--output", help="Output JSON file"),
-    model: str = typer.Option("claude-sonnet-4-20250514", "-m", "--model", help="LLM model to use"),
+    model: str | None = MODEL_OPTION,
     style: str = typer.Option("cinematic", "-s", "--style", help="Visual style for prompts"),
 ) -> None:
     """Generate storyboard image prompts from a screenplay."""
@@ -336,7 +359,7 @@ def storyboard(
 def pipeline(
     script_path: Path = typer.Argument(..., help="Path to screenplay file"),
     output_dir: Path = typer.Option(Path("./output"), "-o", "--output", help="Output directory"),
-    model: str = typer.Option("claude-sonnet-4-20250514", "-m", "--model", help="LLM model to use"),
+    model: str | None = MODEL_OPTION,
     style: str = typer.Option("cinematic", "-s", "--style", help="Visual style"),
 ) -> None:
     """Run the full pipeline: parse → analyze → shots → storyboard."""
@@ -356,7 +379,7 @@ def pipeline(
             f"[bold]{script.title or 'Untitled'}[/bold]\n\n"
             f"Scenes: {len(script.scenes)}\n"
             f"Characters: {len(script.characters)}\n"
-            f"Model: {model}\n"
+            f"Model: {model or 'default'}\n"
             f"Style: {style}",
             title="🎬 Movie Conceptualizer Pipeline",
             border_style="green",
@@ -396,6 +419,12 @@ def pipeline(
         for sb in result.storyboards:
             frames_data.extend([f.model_dump() for f in sb.frames])
         storyboard_output.write_text(json.dumps(frames_data, indent=2, default=str))
+
+    if result.errors:
+        console.print("\n[bold red]Pipeline failed[/bold red]")
+        for error in result.errors:
+            console.print(f"  • {error}", markup=False)
+        raise typer.Exit(1)
 
     # Display summary
     console.print("\n[bold green]✓ Pipeline Complete[/bold green]\n")

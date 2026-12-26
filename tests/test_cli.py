@@ -167,6 +167,7 @@ def test_pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         scenes_processed=1,
         total_shots=1,
         total_frames=1,
+        errors=[],
     )
     monkeypatch.setattr(
         "movie_conceptualizer.workflows.run_pipeline",

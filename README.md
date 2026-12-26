@@ -26,8 +26,9 @@ Transform your screenplay into professional pre-production materials using multi
 git clone https://github.com/gr8monk3ys/movie-conceptualizer.git
 cd movie-conceptualizer
 
-# Install with uv (recommended)
+# Install with uv (recommended), then put `moviecon` on your PATH
 uv sync
+source .venv/bin/activate
 
 # Or with pip
 pip install -e .
@@ -84,7 +85,6 @@ print(f"Characters: {summary['character_count']}")
 
 # Run the AI pipeline (requires API key)
 config = PipelineConfig(
-    model_name="claude-sonnet-4-20250514",
     style_guide="cinematic, dramatic lighting"
 )
 result = run_pipeline(script, config)
@@ -166,11 +166,11 @@ The platform uses LangGraph to orchestrate three specialized AI agents:
 | **AI** | | |
 | `MOVIECON_LLM_PROVIDER` | `anthropic` | LLM provider (`anthropic` or `openai`) |
 | `MOVIECON_LLM_MODEL` | - | Override model name for selected provider |
-| `MOVIECON_OPENAI_MODEL` | `gpt-4o-mini` | Default OpenAI model (if provider is `openai`) |
-| `MOVIECON_ANTHROPIC_MODEL` | `claude-sonnet-4-20250514` | Default Anthropic model |
+| `MOVIECON_OPENAI_MODEL` | `gpt-6-luna` | Default OpenAI model (if provider is `openai`) |
+| `MOVIECON_ANTHROPIC_MODEL` | `claude-sonnet-5-6` | Default Anthropic model |
 | `ANTHROPIC_API_KEY` | - | Claude API key (required for Anthropic) |
 | `OPENAI_API_KEY` | - | OpenAI API key (required for OpenAI) |
-| `OPENAI_IMAGE_MODEL` | `gpt-image-1` | OpenAI image model for pre-vis generation |
+| `OPENAI_IMAGE_MODEL` | `gpt-image-2.6-sunburst` | OpenAI image model for pre-vis generation |
 | `OPENAI_IMAGE_SIZE` | `1536x1024` | Image size for pre-vis generation |
 | `OPENAI_IMAGE_QUALITY` | `high` | Image quality (low, medium, high, auto) |
 | `OPENAI_IMAGE_BACKGROUND` | `opaque` | Image background (opaque or transparent) |
@@ -233,9 +233,12 @@ The platform uses LangGraph to orchestrate three specialized AI agents:
 
 ### Pre-Vis Image Generation
 
-Generate pre-vis frames from the storyboard prompt pack using the OpenAI Images API:
+Turn a storyboard (from `moviecon pipeline`, `moviecon storyboard` or the storyboard export
+endpoint) into a prompt pack, then generate a frame for each prompt with the OpenAI Images API:
 
 ```bash
+python3 scripts/build_previs_prompt_pack.py --storyboard output/storyboard.json
+
 python3 scripts/generate_previs_images.py \
   --prompts output/previs_prompts.json \
   --out-dir output/previs_frames \
@@ -311,6 +314,9 @@ Rollback strategy:
 - PostgreSQL: restore a `pg_dump` snapshot taken before migration.
 
 ```bash
+# Install the development tools
+uv sync --extra dev --extra jobs --extra redis --extra postgresql
+
 # Run tests
 uv run pytest
 
@@ -364,7 +370,7 @@ uvicorn movie_conceptualizer.api.main:app --host 0.0.0.0 --port 8000 --workers 4
 
 ```bash
 # Install job queue extras
-pip install movie-conceptualizer[jobs]
+pip install "movie-conceptualizer[jobs] @ git+https://github.com/gr8monk3ys/movie-conceptualizer.git"
 
 # Configure job backend and Redis
 export MOVIECON_JOB_BACKEND=arq

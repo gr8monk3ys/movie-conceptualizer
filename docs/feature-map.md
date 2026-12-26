@@ -12,7 +12,7 @@ no API keys, `moviecon serve --port <p>` for the API). `$B` is
 |---|---|---|---|
 | See the version | CLI | `moviecon version` | Prints `Movie Conceptualizer v0.1.0` |
 | Parse a screenplay | CLI | `moviecon parse $S` | Table shows 6 scenes, 4 characters, 4 locations, 1.0 page |
-| Run the whole pipeline on a screenplay | CLI | `moviecon pipeline $S -o ./out` | Writes `./out/script.json`. Without an API key it still prints "Pipeline Complete" with all counts 0 and exits 0 (see "Seen while mapping") |
+| Run the whole pipeline on a screenplay | CLI | `moviecon pipeline $S -o ./out` | Writes `script.json`, `analysis.json`, `shots.json` and `storyboard.json`. Without an API key it writes only `script.json`, names the missing key and exits 1 |
 | Check the database version | CLI | `moviecon db status` | Prints `Schema version: 9` |
 | Migrate the database | CLI | `moviecon db migrate` | Prints `Database migrated to version: 9` |
 | Back up the database | CLI | `moviecon db backup -o b.sqlite` | Prints `Backup created: b.sqlite` and the file exists |
@@ -45,15 +45,6 @@ no API keys, `moviecon serve --port <p>` for the API). `$B` is
 
 ## Seen while mapping (not fixed here)
 
-- `moviecon pipeline` without an API key prints "Pipeline Complete" with zero
-  scenes analyzed and exits 0, where `analyze`, `shots` and `storyboard` stop
-  with `APIKeyNotFoundError`.
-- `GET $B/projects/{id}/script` and `POST $B/projects/{id}/script/parse`
-  return 500 after a successful upload (`ScriptResponse` validation error in
-  the server log).
-- `GET $B` (`/api/v1`) returns 500.
-- `POST $B/projects/{id}/analyze` returns a bare 500 with no key, not a
-  message that a key is missing.
 - `moviecon db *` fails with a traceback when `~/.movie-conceptualizer`
   cannot be created.
 

@@ -547,8 +547,8 @@ Pacing: {analyzed_scene.pacing.value}
 def create_storyboard(
     shot_list: ShotList,
     analyzed_scene: AnalyzedScene,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
     style_guide: str | None = None,
 ) -> Storyboard:
     """Create a storyboard for a scene.
@@ -556,7 +556,7 @@ def create_storyboard(
     Args:
         shot_list: The shot list for the scene
         analyzed_scene: The analyzed scene for context
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
         style_guide: Optional style guide
 
@@ -570,8 +570,8 @@ def create_storyboard(
 async def acreate_storyboard(
     shot_list: ShotList,
     analyzed_scene: AnalyzedScene,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
     style_guide: str | None = None,
 ) -> Storyboard:
     """Async version of create_storyboard.
@@ -579,7 +579,7 @@ async def acreate_storyboard(
     Args:
         shot_list: The shot list for the scene
         analyzed_scene: The analyzed scene for context
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
         style_guide: Optional style guide
 

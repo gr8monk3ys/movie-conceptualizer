@@ -72,8 +72,11 @@ Python 3.11 and 3.12. All four must be clean before any push.
   that seam. Don't add a third copy.
 - **MockWorkflow is dev-only.** `get_workflow()` raises if
   `MOVIECON_WORKFLOW_BACKEND=mock` outside `MOVIECON_DEV_MODE`. Tests use
-  the mock; the real agent pipeline has no automated end-to-end coverage
-  (needs an API key) — treat agent-touching changes accordingly.
+  the mock, or the `provider` fixture in `tests/conftest.py`: a local stand-in
+  for the model APIs that the real agents talk to. Nothing here has called a
+  live model (needs an API key) — treat agent-touching changes accordingly.
+- **Default models live in `agents/base.py` only.** Temperature is sent only
+  when a caller sets it, because current models reject it.
 - **Known duplication (open debt):** the CLI drives the LangGraph pipeline
   (`workflows/pipeline.py`) while the API drives its own orchestration
   (`api/dependencies.RealWorkflow` + `api/generation_service.py`). If you

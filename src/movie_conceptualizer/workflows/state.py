@@ -36,10 +36,10 @@ class PipelineState(TypedDict, total=False):
     style_guide: str | None
     """Optional style guide for consistent visual output."""
 
-    model_name: str
+    model_name: str | None
     """The Claude model to use for generation."""
 
-    temperature: float
+    temperature: float | None
     """The temperature for LLM sampling."""
 
     # Analysis outputs
@@ -79,15 +79,15 @@ class PipelineState(TypedDict, total=False):
 class PipelineConfig(BaseModel):
     """Configuration for the pipeline execution."""
 
-    model_name: str = Field(
-        default="claude-sonnet-4-20250514",
-        description="The Claude model to use for generation",
+    model_name: str | None = Field(
+        default=None,
+        description="The model to use (default depends on provider and environment)",
     )
-    temperature: float = Field(
-        default=0.7,
+    temperature: float | None = Field(
+        default=None,
         ge=0.0,
         le=1.0,
-        description="Temperature for LLM sampling",
+        description="Temperature for LLM sampling (current models reject it)",
     )
     style_guide: str | None = Field(
         default=None,

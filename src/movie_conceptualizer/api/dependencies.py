@@ -572,20 +572,25 @@ class ProjectStore:
             project.script_title = script.title
             project.script_author = script.author
 
-        # Load scenes
-        project.scenes = await self._script_repo.get_scenes(project_id)  # type: ignore
+        # The repositories return storage models; responses only accept the
+        # parallel api.schemas ones, so convert at this seam.
+        scenes = await self._script_repo.get_scenes(project_id)  # type: ignore
+        project.scenes = [SceneData(**scene.model_dump()) for scene in scenes]
 
         # Load analyses
-        project.analyses = await self._generation_repo.get_analyses(project_id)  # type: ignore
+        analyses = await self._generation_repo.get_analyses(project_id)  # type: ignore
+        project.analyses = [SceneAnalysis(**analysis.model_dump()) for analysis in analyses]
         overall_tone, visual_motifs = await self._generation_repo.get_project_analysis(project_id)  # type: ignore
         project.overall_tone = overall_tone
         project.visual_motifs = visual_motifs
 
         # Load shots
-        project.shots = await self._generation_repo.get_shots(project_id)  # type: ignore
+        shots = await self._generation_repo.get_shots(project_id)  # type: ignore
+        project.shots = [ShotData(**shot.model_dump()) for shot in shots]
 
         # Load storyboard prompts
-        project.storyboard_prompts = await self._generation_repo.get_storyboard_prompts(project_id)  # type: ignore
+        prompts = await self._generation_repo.get_storyboard_prompts(project_id)  # type: ignore
+        project.storyboard_prompts = [StoryboardPrompt(**prompt.model_dump()) for prompt in prompts]
 
         return project
 
@@ -998,9 +1003,20 @@ class RealWorkflow:
             analyzed_script = await analyzer.aanalyze_script(script)
             analyzed_scenes = analyzed_script.analyzed_scenes
 
+        direction = []
+        if style:
+            direction.append(f"Visual style: {style}")
+        if shots_per_scene:
+            direction.append(f"Aim for {shots_per_scene} shots in this scene.")
+
         designer = ShotDesignerAgent()
         shot_lists = list(
-            await asyncio.gather(*(designer.adesign_shot_list(scene) for scene in analyzed_scenes))
+            await asyncio.gather(
+                *(
+                    designer.adesign_shot_list(scene, "\n".join(direction))
+                    for scene in analyzed_scenes
+                )
+            )
         )
 
         api_shots: list[ShotData] = []

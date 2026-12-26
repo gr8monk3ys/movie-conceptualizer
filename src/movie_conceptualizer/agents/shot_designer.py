@@ -285,11 +285,12 @@ Be thorough - include all shots needed to edit the scene effectively."""
             estimated_screen_time=result.estimated_screen_time,
         )
 
-    async def adesign_shot_list(self, scene: AnalyzedScene) -> ShotList:
+    async def adesign_shot_list(self, scene: AnalyzedScene, direction: str = "") -> ShotList:
         """Async version of design_shot_list.
 
         Args:
             scene: The AnalyzedScene to create shots for
+            direction: Extra instructions from the caller (style, number of shots)
 
         Returns:
             A ShotList with all shots for the scene
@@ -314,6 +315,8 @@ Create a professional shot list that:
 
 Number shots sequentially (1, 2, 3...) and give each a unique ID (1A, 1B for coverage of same moment).
 Be thorough - include all shots needed to edit the scene effectively."""
+        if direction:
+            prompt += f"\n\n{direction}"
 
         result = await self.agenerate_structured_output(ShotListOutput, prompt)
 
@@ -398,14 +401,14 @@ Be thorough - include all shots needed to edit the scene effectively."""
 # Convenience functions for direct use
 def design_shot_list(
     scene: AnalyzedScene,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
 ) -> ShotList:
     """Design a shot list for an analyzed scene.
 
     Args:
         scene: The analyzed scene
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
 
     Returns:
@@ -417,14 +420,14 @@ def design_shot_list(
 
 async def adesign_shot_list(
     scene: AnalyzedScene,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
 ) -> ShotList:
     """Async version of design_shot_list.
 
     Args:
         scene: The analyzed scene
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
 
     Returns:
