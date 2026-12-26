@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 
+from movie_conceptualizer.agents import APIKeyNotFoundError
 from movie_conceptualizer.api.arq_queue import (
     enqueue_analysis_job,
     enqueue_full_pipeline_job,
@@ -747,6 +748,8 @@ async def run_full_pipeline(
 
     try:
         return await _execute_pipeline()
+    except APIKeyNotFoundError:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

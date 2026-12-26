@@ -78,8 +78,8 @@ def analyze_scenes(state: PipelineState) -> PipelineState:
     try:
         # Create the analyzer agent with configured settings
         analyzer = ScriptAnalyzerAgent(
-            model_name=state.get("model_name", "claude-sonnet-4-20250514"),
-            temperature=state.get("temperature", 0.7),
+            model_name=state.get("model_name"),
+            temperature=state.get("temperature"),
         )
 
         # Analyze the complete script
@@ -112,8 +112,8 @@ async def analyze_scenes_async(state: PipelineState) -> PipelineState:
 
     try:
         analyzer = ScriptAnalyzerAgent(
-            model_name=state.get("model_name", "claude-sonnet-4-20250514"),
-            temperature=state.get("temperature", 0.7),
+            model_name=state.get("model_name"),
+            temperature=state.get("temperature"),
         )
 
         analyzed_script = await analyzer.aanalyze_script(script)
@@ -145,8 +145,8 @@ def design_shots(state: PipelineState) -> PipelineState:
 
     try:
         designer = ShotDesignerAgent(
-            model_name=state.get("model_name", "claude-sonnet-4-20250514"),
-            temperature=state.get("temperature", 0.7),
+            model_name=state.get("model_name"),
+            temperature=state.get("temperature"),
         )
 
         shot_lists = []
@@ -178,8 +178,8 @@ async def design_shots_async(state: PipelineState) -> PipelineState:
 
     try:
         designer = ShotDesignerAgent(
-            model_name=state.get("model_name", "claude-sonnet-4-20250514"),
-            temperature=state.get("temperature", 0.7),
+            model_name=state.get("model_name"),
+            temperature=state.get("temperature"),
         )
 
         # Process all scenes concurrently
@@ -211,8 +211,8 @@ def create_storyboards(state: PipelineState) -> PipelineState:
 
     try:
         artist = StoryboardArtistAgent(
-            model_name=state.get("model_name", "claude-sonnet-4-20250514"),
-            temperature=state.get("temperature", 0.7),
+            model_name=state.get("model_name"),
+            temperature=state.get("temperature"),
         )
 
         style_guide = state.get("style_guide")
@@ -256,8 +256,8 @@ async def create_storyboards_async(state: PipelineState) -> PipelineState:
 
     try:
         artist = StoryboardArtistAgent(
-            model_name=state.get("model_name", "claude-sonnet-4-20250514"),
-            temperature=state.get("temperature", 0.7),
+            model_name=state.get("model_name"),
+            temperature=state.get("temperature"),
         )
 
         style_guide = state.get("style_guide")

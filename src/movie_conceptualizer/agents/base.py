@@ -14,10 +14,15 @@ from typing import Any, TypeVar, cast
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import Runnable
 from pydantic import BaseModel
 
 # Type variable for structured output
 T = TypeVar("T", bound=BaseModel)
+
+# Models used when neither the caller nor the environment names one.
+DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-6"
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
 
 
 class APIKeyNotFoundError(Exception):
@@ -48,8 +53,8 @@ class BaseAgent(ABC):
     def __init__(
         self,
         model_name: str | None = None,
-        temperature: float = 0.7,
-        max_tokens: int = 4096,
+        temperature: float | None = None,
+        max_tokens: int = 16000,
         api_key: str | None = None,
         provider: str | None = None,
     ):
@@ -57,8 +62,9 @@ class BaseAgent(ABC):
 
         Args:
             model_name: The model to use (default depends on provider)
-            temperature: Sampling temperature (0.0 to 1.0)
-            max_tokens: Maximum tokens in response
+            temperature: Sampling temperature (0.0 to 1.0). Left out of the
+                request unless set, because current models reject it.
+            max_tokens: Maximum tokens in response, the model's thinking included
             api_key: Provider API key (defaults to env)
             provider: LLM provider name ("anthropic" or "openai")
 
@@ -81,8 +87,8 @@ class BaseAgent(ABC):
         if env_model:
             return env_model
         if self.provider == "openai":
-            return os.environ.get("MOVIECON_OPENAI_MODEL", "gpt-4o-mini")
-        return os.environ.get("MOVIECON_ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+            return os.environ.get("MOVIECON_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
+        return os.environ.get("MOVIECON_ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL)
 
     def _get_api_key(self) -> str:
         """Get the API key, checking environment if not explicitly set."""
@@ -100,29 +106,26 @@ class BaseAgent(ABC):
         """Initialize the LLM instance.
 
         Returns:
-            Configured ChatAnthropic instance
+            Configured chat model for the selected provider
 
         Raises:
             APIKeyNotFoundError: If no API key is available
         """
-        api_key = self._get_api_key()
+        settings: dict[str, Any] = {
+            "model": self.model_name,
+            "max_tokens": self.max_tokens,
+            "api_key": self._get_api_key(),
+        }
+        if self.temperature is not None:
+            settings["temperature"] = self.temperature
+
         if self.provider == "openai":
             from langchain_openai import ChatOpenAI
 
-            return ChatOpenAI(
-                model=self.model_name,
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
-                api_key=api_key,
-            )
+            return ChatOpenAI(**settings)
         from langchain_anthropic import ChatAnthropic
 
-        return ChatAnthropic(
-            model=self.model_name,
-            temperature=self.temperature,
-            max_tokens=self.max_tokens,
-            api_key=api_key,
-        )
+        return ChatAnthropic(**settings)
 
     @property
     def llm(self) -> BaseChatModel:
@@ -187,6 +190,14 @@ class BaseAgent(ABC):
             ]
         )
 
+    def _structured_llm(self, output_schema: type[T]) -> Runnable[Any, Any]:
+        """Bind the LLM to a schema.
+
+        Uses the providers' JSON schema mode: the other mode forces a tool call,
+        which current Claude models reject.
+        """
+        return self.llm.with_structured_output(output_schema, method="json_schema")
+
     def generate_structured_output(
         self,
         output_schema: type[T],
@@ -209,8 +220,7 @@ class BaseAgent(ABC):
         Raises:
             ValueError: If the LLM fails to generate valid structured output
         """
-        # Create a structured LLM that outputs the specified schema
-        structured_llm = self.llm.with_structured_output(output_schema)
+        structured_llm = self._structured_llm(output_schema)
 
         # Build messages
         messages = [
@@ -248,8 +258,7 @@ class BaseAgent(ABC):
         Raises:
             ValueError: If the LLM fails to generate valid structured output
         """
-        # Create a structured LLM that outputs the specified schema
-        structured_llm = self.llm.with_structured_output(output_schema)
+        structured_llm = self._structured_llm(output_schema)
 
         # Build messages
         messages = [

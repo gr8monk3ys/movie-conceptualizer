@@ -23,7 +23,7 @@ class TestAgentInitialization:
         """Agents can be created without API keys (lazy init)."""
         agent = ScriptAnalyzerAgent()
         assert agent is not None
-        assert agent.model_name == "claude-sonnet-4-20250514"
+        assert agent.model_name == "claude-sonnet-5-6"
 
     def test_create_shot_designer_without_api_key(self):
         """Shot designer can be created without API key."""
@@ -165,8 +165,8 @@ class TestWorkflowIntegration:
         from movie_conceptualizer.workflows import PipelineConfig
 
         config = PipelineConfig()
-        assert config.model_name == "claude-sonnet-4-20250514"
-        assert 0 <= config.temperature <= 1
+        assert config.model_name is None  # the agents pick it from the environment
+        assert config.temperature is None  # current models reject it
 
 
 class TestExampleScriptLoading:

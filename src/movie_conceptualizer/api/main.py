@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 
+from movie_conceptualizer.agents import APIKeyNotFoundError
 from movie_conceptualizer.api.arq_queue import get_queue_health
 from movie_conceptualizer.api.auth import ADMIN_POLICY, ADMIN_USERS, ALLOWED_ROLES
 from movie_conceptualizer.api.logging_utils import (
@@ -223,6 +224,15 @@ async def add_request_logging(
 
 
 # Exception handlers
+@app.exception_handler(APIKeyNotFoundError)
+async def missing_api_key_handler(request: Request, exc: APIKeyNotFoundError) -> JSONResponse:
+    """Say which key the server lacks, instead of a bare 500."""
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": str(exc)},
+    )
+
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """Handle unexpected exceptions."""
@@ -383,7 +393,7 @@ async def jobs_health_check() -> dict[str, Any]:
     description="Get information about API version 1.",
 )
 @limiter.limit(DEFAULT_RATE_LIMIT)
-async def api_v1_info(request: Request) -> dict[str, Any]:
+async def api_v1_info(request: Request, response: Response) -> dict[str, Any]:
     """API v1 information endpoint."""
     return {
         "version": "1",

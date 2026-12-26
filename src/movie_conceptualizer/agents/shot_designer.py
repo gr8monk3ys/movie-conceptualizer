@@ -398,14 +398,14 @@ Be thorough - include all shots needed to edit the scene effectively."""
 # Convenience functions for direct use
 def design_shot_list(
     scene: AnalyzedScene,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
 ) -> ShotList:
     """Design a shot list for an analyzed scene.
 
     Args:
         scene: The analyzed scene
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
 
     Returns:
@@ -417,14 +417,14 @@ def design_shot_list(
 
 async def adesign_shot_list(
     scene: AnalyzedScene,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
 ) -> ShotList:
     """Async version of design_shot_list.
 
     Args:
         scene: The analyzed scene
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
 
     Returns:

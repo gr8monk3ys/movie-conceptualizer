@@ -416,14 +416,14 @@ Key Locations: {", ".join(locations)}"""
 # Convenience function for direct use
 def analyze_script(
     script: Script,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
 ) -> AnalyzedScript:
     """Analyze a script using the ScriptAnalyzerAgent.
 
     Args:
         script: The script to analyze
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
 
     Returns:
@@ -435,14 +435,14 @@ def analyze_script(
 
 async def aanalyze_script(
     script: Script,
-    model_name: str = "claude-sonnet-4-20250514",
-    temperature: float = 0.7,
+    model_name: str | None = None,
+    temperature: float | None = None,
 ) -> AnalyzedScript:
     """Async version of analyze_script.
 
     Args:
         script: The script to analyze
-        model_name: The Claude model to use
+        model_name: The model to use (default depends on provider)
         temperature: Sampling temperature
 
     Returns:
