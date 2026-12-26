@@ -51,7 +51,7 @@ def provider(monkeypatch: pytest.MonkeyPatch):
     requests: list[dict[str, Any]] = []
 
     class Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:
+        def _answer(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["content-length"])))
             requests.append(body)
             if "messages" in self.path.rsplit("/", 1)[-1]:
@@ -91,6 +91,7 @@ def provider(monkeypatch: pytest.MonkeyPatch):
         def log_message(self, *args: Any) -> None:
             pass
 
+    Handler.do_POST = Handler._answer  # the name http.server looks for
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"

@@ -1003,9 +1003,20 @@ class RealWorkflow:
             analyzed_script = await analyzer.aanalyze_script(script)
             analyzed_scenes = analyzed_script.analyzed_scenes
 
+        direction = []
+        if style:
+            direction.append(f"Visual style: {style}")
+        if shots_per_scene:
+            direction.append(f"Aim for {shots_per_scene} shots in this scene.")
+
         designer = ShotDesignerAgent()
         shot_lists = list(
-            await asyncio.gather(*(designer.adesign_shot_list(scene) for scene in analyzed_scenes))
+            await asyncio.gather(
+                *(
+                    designer.adesign_shot_list(scene, "\n".join(direction))
+                    for scene in analyzed_scenes
+                )
+            )
         )
 
         api_shots: list[ShotData] = []

@@ -88,7 +88,7 @@ async def test_generate_shots_reuses_provided_analyses(monkeypatch):
 
     _forbid_analysis(monkeypatch)
 
-    async def fake_design(self, scene):
+    async def fake_design(self, scene, direction=""):
         return _fake_shot_list(scene.scene_number, scene.scene_heading)
 
     monkeypatch.setattr(ShotDesignerAgent, "adesign_shot_list", fake_design)
@@ -120,7 +120,7 @@ async def test_generate_shots_analyzes_when_no_analyses(monkeypatch):
             overall_tone=EmotionalTone.NEUTRAL,
         )
 
-    async def fake_design(self, scene):
+    async def fake_design(self, scene, direction=""):
         return _fake_shot_list(scene.scene_number, scene.scene_heading)
 
     monkeypatch.setattr(ScriptAnalyzerAgent, "aanalyze_script", fake_analyze)

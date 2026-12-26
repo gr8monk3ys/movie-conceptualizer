@@ -285,11 +285,12 @@ Be thorough - include all shots needed to edit the scene effectively."""
             estimated_screen_time=result.estimated_screen_time,
         )
 
-    async def adesign_shot_list(self, scene: AnalyzedScene) -> ShotList:
+    async def adesign_shot_list(self, scene: AnalyzedScene, direction: str = "") -> ShotList:
         """Async version of design_shot_list.
 
         Args:
             scene: The AnalyzedScene to create shots for
+            direction: Extra instructions from the caller (style, number of shots)
 
         Returns:
             A ShotList with all shots for the scene
@@ -314,6 +315,8 @@ Create a professional shot list that:
 
 Number shots sequentially (1, 2, 3...) and give each a unique ID (1A, 1B for coverage of same moment).
 Be thorough - include all shots needed to edit the scene effectively."""
+        if direction:
+            prompt += f"\n\n{direction}"
 
         result = await self.agenerate_structured_output(ShotListOutput, prompt)
 

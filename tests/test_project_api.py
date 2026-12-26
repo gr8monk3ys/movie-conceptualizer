@@ -98,3 +98,12 @@ def test_a_missing_key_is_named(client, project: str, monkeypatch, step: str) ->
 
     assert response.status_code == 503
     assert "ANTHROPIC_API_KEY" in response.json()["detail"]
+
+
+def test_shot_requests_reach_the_designer(client, project: str, provider) -> None:
+    response = client.post(f"{project}/shots", json={"style": "film noir", "shots_per_scene": 3})
+
+    assert response.status_code == 200, response.text
+    asked = str(provider[-1]["messages"])
+    assert "film noir" in asked
+    assert "Aim for 3 shots" in asked

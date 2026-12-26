@@ -99,6 +99,7 @@ def download_url(client: httpx.Client, url: str) -> bytes:
 
 
 def main() -> None:
+    load_env()  # before the parser, whose defaults read the environment
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--prompts",
@@ -123,7 +124,7 @@ def main() -> None:
     parser.add_argument("--sleep", type=float, default=0.0, help="Sleep between calls")
     parser.add_argument(
         "--model",
-        default=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-1"),
+        default=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst"),
         help="OpenAI image model name",
     )
     parser.add_argument(
@@ -159,7 +160,6 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    load_env()
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key and not args.dry_run:
         raise SystemExit("OPENAI_API_KEY is not set")
@@ -233,6 +233,7 @@ def main() -> None:
             if args.sleep:
                 time.sleep(args.sleep)
 
+    args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(json.dumps({"items": manifest}, indent=2))
 
 
